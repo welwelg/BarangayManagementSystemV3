@@ -1,0 +1,112 @@
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import AppLayout from '@/layouts/app-layout';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
+
+const breadcrumbs = [
+    {
+        title: 'Post Announcement',
+        href: '/admin/announcements/create',
+    },
+];
+
+export default function Create() {
+    const { flash } = usePage().props;
+
+    // --- Inertia useForm state ---
+    const { data, setData, post, processing, errors } = useForm({
+        title: '',
+        message: '',
+        type: '',
+    });
+
+    function handleSubmit(e) {
+        e.preventDefault();
+        post(route('announcements.store'));
+    }
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title="Post a Announcement" />
+
+            <div className="p-6">
+                <div className="flex items-center justify-between">
+                    <h1 className="text-2xl font-bold">Post a Announcement</h1>
+                    <Link href={route('announcements.index')}>
+                        <Button variant="outline" className="m-5 bg-red-500 hover:bg-red-600">
+                            Back
+                        </Button>
+                    </Link>
+                </div>
+
+                <Card>
+                    <form onSubmit={handleSubmit}>
+                        <CardContent className="space-y-6 p-6">
+                            {/* Full width fields */}
+                            <div className="grid gap-2">
+                                <Label htmlFor="title">Title</Label>
+                                <Input
+                                    id="title"
+                                    type="text"
+                                    placeholder="example Barangay Meeting"
+                                    value={data.title}
+                                    onChange={(e) => setData('title', e.target.value)}
+                                    required
+                                />
+                                {errors.title && <span className="text-sm text-red-500">{errors.title}</span>}
+                            </div>
+                            <div className="grid gap-2">
+                                <Label htmlFor="message">Message</Label>
+                                <Textarea
+                                    id="message"
+                                    placeholder="Input Message"
+                                    value={data.message}
+                                    onChange={(e) => setData('message', e.target.value)}
+                                />
+                                {errors.message && <span className="text-sm text-red-500">{errors.message}</span>}
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="type">Type</Label>
+                                <Select value={data.type} onValueChange={(value) => setData('type', value)}>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select Type" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="general">General</SelectItem>
+                                        <SelectItem value="urgent">Urgent</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                {errors.type && <span className="text-sm text-red-500">{errors.type}</span>}
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label htmlFor="meeting_date">Date of Meeting</Label>
+                                <Input
+                                    id="meeting_date"
+                                    name="meeting_date"
+                                    type="date"
+                                    value={data.meeting_date || ''}
+                                    min={new Date().toISOString().split('T')[0]} //  block past dates
+                                    onChange={(e) => setData('meeting_date', e.target.value)}
+                                    required
+                                />
+                                {errors.meeting_date && <span className="text-sm text-red-500">{errors.meeting_date}</span>}
+                            </div>
+                        </CardContent>
+
+                        <CardFooter className="gap-2">
+                            <Button type="submit" disabled={processing}>
+                                {processing ? 'Saving...' : 'Save Announcement'}
+                            </Button>
+                        </CardFooter>
+                    </form>
+                </Card>
+            </div>
+        </AppLayout>
+    );
+}
